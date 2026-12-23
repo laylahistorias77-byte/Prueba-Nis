@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nisat</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --rosa-pastel: #FFF0F5;
+            --rosa-medio: #FFB6C1;
+            --rosa-oscuro: #DB7093;
+            --lila-pastel: #E6E6FA;
+            --lila-medio: #D8BFD8;
+            --lila-oscuro: #8B008B;
+            --azul-pastel: #E0F7FA;
+            --azul-medio: #4DD0E1;
+            --azul-oscuro: #00838F;
+            --texto: #4A374A;
+            --bg-dinamico: linear-gradient(135deg, #FFF0F5 0%, #E6E6FA 100%);
+            --rosa-activo: #FFD1DC;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-dinamico);
+            color: var(--texto);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(216, 191, 216, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+        }
+
+        .btn-top-calendario {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--lila-medio);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            color: var(--texto);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .ranking-top-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--lila-medio);
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--texto);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            margin-top: 25px;
+        }
+
+        h1 {
+            color: var(--lila-oscuro);
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            font-size: 14px;
+            color: #7A6B7A;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .btn-modo {
+            width: 100%;
+            padding: 16px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-menstruacion { background-color: var(--rosa-medio); color: white; box-shadow: 0 4px 15px rgba(255, 182, 193, 0.4); }
+        .btn-embarazo { background-color: var(--lila-medio); color: white; box-shadow: 0 4px 15px rgba(216, 191, 216, 0.4); }
+        .btn-menopausia { background-color: #C71585; color: white; box-shadow: 0 4px 15px rgba(199, 21, 133, 0.3); }
+        .btn-general { background-color: #4A374A; color: white; box-shadow: 0 4px 15px rgba(74, 55, 74, 0.3); }
+
+        .btn-modo:active { transform: scale(0.98); }
+
+        .contenedor-ayas-home {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid var(--lila-pastel);
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .btn-cambiar-aya {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 5;
+        }
+
+        .grid-estados {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .btn-estado {
+            padding: 15px 10px;
+            border: 1px solid rgba(216, 191, 216, 0.4);
+            border-radius: 14px;
+            background: white;
+            color: var(--texto);
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            transition: background 0.2s;
+        }
+
+        .btn-estado.selected {
+            background-color: var(--rosa-activo) !important;
+            border-color: var(--rosa-medio) !important;
+        }
+
+        .card-contenido {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            display: none;
+        }
+
+        .arabe { font-size: 22px; text-align: center; margin-bottom: 15px; color: #222; line-height: 1.8; direction: rtl; font-weight: 500; }
+        .traduccion { font-size: 14px; margin-bottom: 15px; font-weight: 500; text-align: center; color: #555; line-height: 1.4; }
+        .divider { height: 1px; background: #E6E6FA; margin: 15px 0; }
+        .frase-motivacional { font-size: 14px; color: var(--lila-oscuro); font-weight: 600; line-height: 1.4; background: var(--rosa-pastel); padding: 14px; border-radius: 12px; border-left: 4px solid var(--rosa-medio); }
+
+        .dhikr-container { text-align: center; padding: 10px 0; }
+        .select-dhikr { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--lila-medio); margin-bottom: 15px; font-weight: 600; color: var(--texto); }
+        
+        .tasbih-wrapper {
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 180px;
+        }
+
+        .tasbih-classic {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rosa-medio) 0%, var(--lila-medio) 100%);
+            border: 4px solid white;
+            box-shadow: 0 8px 20px rgba(216, 191, 216, 0.6);
+            color: white;
+            font-size: 42px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s;
+        }
+        
+        .tasbih-digital {
+            width: 160px;
+            height: 110px;
+            border-radius: 14px;
+            background: #2A2A2A;
+            border: 5px solid #A090A0;
+            color: #00FF66;
+            font-family: monospace;
+            font-size: 46px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8), 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tasbih-bolas {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: white;
+            border: 6px dotted var(--lila-oscuro);
+            color: var(--lila-oscuro);
+            font-size: 38px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .tasbih-corazon {
+            width: 130px;
+            height: 130px;
+            background: var(--rosa-medio);
+            position: relative;
+            transform: rotate(45deg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 15px rgba(255, 182, 193, 0.5);
+            border: none;
+            margin-top: 15px;
+        }
+        .tasbih-corazon:before, .tasbih-corazon:after {
+            content: "";
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: var(--rosa-medio);
+            position: absolute;
+        }
+        .tasbih-corazon:before { top: -65px; left: 0; }
+        .tasbih-corazon:after { top: 0; left: -65px; }
+        .tasbih-corazon span {
+            transform: rotate(-45deg);
+            color: white;
+            font-size: 38px;
+            font-weight: bold;
+            z-index: 10;
+            position: relative;
+        }
+
+        .tasbih-classic:active, .tasbih-digital:active, .tasbih-bolas:active, .tasbih-corazon:active {
+            transform: scale(0.96) rotate(45deg);
+        }
+        .tasbih-classic:active, .tasbih-digital:active, .tasbih-bolas:active {
+            transform: scale(0.96);
+        }
+
+        .audio-item { background: white; padding: 15px; border-radius: 12px; margin: 10px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .audio-item p { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+        audio { width: 100%; height: 35px; }
+        .btn-link-yt { display: block; text-align: center; background: #FF0000; color: white; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: bold; margin: 10px 0; font-size: 14px; }
+
+        /* Calendario */
+        .select-cal { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--lila-medio); margin-bottom: 10px; font-weight: 600; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
+        .cal-day { padding: 10px 2px; background: white; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; border: 1px solid #eee; transition: all 0.2s; }
+        .cal-day.active-mens { background-color: var(--rosa-medio) !important; color: white; border-color: var(--rosa-medio); }
+        .cal-day.active-emb { background-color: var(--lila-medio) !important; color: white; border-color: var(--lila-medio); }
+        .cal-day.active-post { background-color: #C71585 !important; color: white; border-color: #C71585; }
+
+        .info-box-sunnah {
+            background: #FDF5E6;
+            border-left: 4px solid #DEB887;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .nav-tabs { display: flex; justify-content: space-around; margin-top: 25px; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 15px; }
+        .tab-icon { background: none; border: none; color: #A090A0; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .tab-icon.active { color: var(--lila-oscuro); }
+        .btn-back { background: none; border: none; color: var(--lila-oscuro); font-weight: bold; cursor: pointer; margin-bottom: 15px; display: flex; align-items: center; gap: 5px; font-size: 14px; }
+        .input-ajustes { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--lila-medio); margin-top: 5px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <button id="btn-top-cal" class="btn-top-calendario" onclick="navegar('calendario')">📅 Calendario</button>
+        <button id="btn-top-rank" class="ranking-top-btn" onclick="navegar('ranking')">🏆 Ranking</button>
+
+        <header>
+            <h1>🌺 Nisat</h1>
+            <p id="app-subtitle" class="subtitle">Tu espacio de calma y recuerdo diario</p>
+        </header>
+
+        <div id="screen-inicio" class="screen active">
+            <h3 id="main-question" style="text-align: center; margin-bottom: 15px;">¿Cómo te encuentras hoy, hermana?</h3>
+            <button id="btn-modo-mens" class="btn-modo btn-menstruacion" onclick="cambiarModo('menstruacion')">🩸 Menstruación o Postparto</button>
+            <button id="btn-modo-emb" class="btn-modo btn-embarazo" onclick="cambiarModo('embarazo')">🤰 Embarazo</button>
+            <button id="btn-modo-meno" class="btn-modo btn-menopausia" onclick="cambiarModo('menopausia')">🍂 Menopausia u Madurez</button>
+            <button id="btn-modo-gen" class="btn-modo btn-general" onclick="cambiarModo('general')">🌸 Estado General</button>
+
+            <div class="contenedor-ayas-home">
+                <button class="btn-cambiar-aya" onclick="rotarAya()">🔄</button>
+                <div id="aya-home-arabe" class="arabe" style="font-size: 18px; margin-bottom: 8px;"></div>
+                <div id="aya-home-texto" style="text-align: center; font-weight: 600; font-size: 14px; color: var(--lila-oscuro); line-height: 1.4;"></div>
+                <div id="aya-home-fuente" style="text-align: center; font-size: 11px; color: #777; margin-top: 8px; font-style: italic;"></div>
+            </div>
+
+            <div class="divider"></div>
+            <button id="btn-modo-had" class="btn-modo" style="background: #FFF8DC; color: #4A374A; border: 1px solid #DEB887;" onclick="cambiarModo('hadiths')">🍯 Hadiths de Curación y Medicina Propética</button>
+        </div>
+
+        <div id="screen-estados" class="screen">
+            <button id="btn-back" class="btn-back" onclick="volverInicio()">← Volver al inicio</button>
+            <h3 id="titulo-modo" style="margin-bottom: 10px;">Estados</h3>
+            <p id="subtitle-estado" class="subtitle">Selecciona tu estado actual:</p>
+            
+            <div id="grid-dinamico" class="grid-estados"></div>
+
+            <div id="card-resultado" class="card-contenido">
+                <div id="dua-arabe" class="arabe"></div>
+                <div id="dua-trad" class="traduccion"></div>
+                <div class="divider"></div>
+                <div id="frase-mot" class="frase-motivacional"></div>
+            </div>
+        </div>
+
+        <div id="screen-quran" class="screen">
+            <h3 id="quran-title" style="margin-bottom: 10px;">Escucha el Qur'an y Cálmate</h3>
+            <p id="quran-subtitle" class="subtitle" style="margin-bottom: 15px;">Permite que las palabras de Allah calmen tu cuerpo y tu mente.</p>
+            
+            <div class="audio-item"><p>Surah Yasin - Abdul Rahman Al-Ossi</p><audio controls src="https://server6.mp3quran.net/aloosi//036.mp3"></audio></div>
+            <div class="audio-item"><p>Surah Ghafir - Reuayat Hafs</p><audio controls src="https://server16.mp3quran.net/a_bukhari/Rewayat-Hafs-A-n-Assem//040.mp3"></audio></div>
+            <div class="audio-item"><p>Surah Maryam - Raad Al Kurdi</p><audio controls src="https://server6.mp3quran.net/kurdi//019.mp3"></audio></div>
+            <div class="audio-item"><p>Surah Ta-Ha - Abdulaziz Asiri</p><audio controls src="https://server16.mp3quran.net/abdulazizasiri/Rewayat-Hafs-A-n-Assem//020.mp3"></audio></div>
+
+            <div class="divider"></div>
+            <a href="https://youtu.be/TjTfJaZVGMs" target="_blank" class="btn-link-yt" id="yt-link-1">▶ Versos de Sanación (YouTube)</a>
+            <a href="https://www.youtube.com/live/Lt1fF8a_Nao" target="_blank" class="btn-link-yt" id="yt-link-2">▶ Suras para Calmarte (YouTube)</a>
+        </div>
+
+        <div id="screen-dhikr" class="screen">
+            <h3 id="dhikr-title" style="margin-bottom: 5px;">Contador de Dhikr</h3>
+            <p id="dhikr-subtitle" class="subtitle" style="margin-bottom: 10px;">Mantén tu lengua húmeda con el recuerdo de Allah.</p>
+            
+            <div class="dhikr-container">
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <select id="select-shape" class="select-cal" style="margin-bottom:0;" onchange="cambiarFormaTasbih()">
+                        </select>
+                    <select id="select-modo-dhikr" class="select-cal" style="margin-bottom:0;" onchange="cambiarModoCombinado()">
+                        </select>
+                </div>
+
+                <select id="select-dhikr" class="select-dhikr" onchange="resetContador()">
+                    <option value="SubhanAllah">SubhanAllah (سُبْحَانَ اللَّهِ)</option>
+                    <option value="Alhamdulillah">Alhamdulillah (الْحَمْدُ لِلَّهِ)</option>
+                    <option value="Allahu Akbar">Allahu Akbar (اللَّهُ أَكْبَرُ)</option>
+                    <option value="Astaghfirullah">Astaghfirullah (أَسْتَغْفِرُ اللَّهِ)</option>
+                </select>
+                
+                <div class="tasbih-wrapper">
+                    <div id="tasbih-interactivo" class="tasbih-classic" onclick="incrementarDhikr()">
+                        <span id="contador-puntos">0</span>
+                    </div>
+                </div>
+                
+                <p id="mensaje-logro" style="color: green; font-weight: bold; font-size: 14px; margin-top: 10px; min-height: 20px;"></p>
+            </div>
+        </div>
+
+        <div id="screen-calendario" class="screen">
+            <button id="btn-back-cal" class="btn-back" onclick="volverInicio()">← Volver</button>
+            <h3 id="cal-title">📅 Registro de Estados de Salud</h3>
+            <p id="cal-subtitle" class="subtitle" style="margin-bottom: 15px;">Selecciona el estado que deseas registrar o borrar:</p>
+            
+            <select id="cal-tipo-registro" class="select-cal">
+                </select>
+
+            <div class="cal-grid" id="cal-grid-dias"></div>
+
+            <div id="box-sunnah-gui" class="info-box-sunnah"></div>
+        </div>
+
+        <div id="screen-ranking" class="screen">
+            <button id="btn-back-rank" class="btn-back" onclick="volverInicio()">← Volver</button>
+            <h3 id="rank-title">🏆 Ranking Semanal</h3>
+            <div style="background: white; border-radius:12px; padding: 10px; text-align: center; margin: 10px 0; box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+                <span style="font-size: 16px; font-weight: bold; color: #FF8C00;">⭐ <span id="star-cycles">0</span> <span id="text-cycles-done">ciclos hechos</span></span>
+            </div>
+            <div style="background: white; border-radius: 16px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                <p style="padding: 6px 0; border-bottom: 1px solid #eee;">🥇 <strong>Malak_R:</strong> 1,890 Dhikr</p>
+                <p style="padding: 6px 0; border-bottom: 1px solid #eee;">🥈 <strong>Aisha_T:</strong> 1,210 Dhikr</p>
+                <p style="padding: 6px 0;">🥉 <strong id="rank-name">Tú (Hermana)</strong>: <span id="rank-pts">0</span> Dhikr</p>
+            </div>
+        </div>
+
+        <div id="screen-ajustes" class="screen">
+            <h3 id="ajustes-title">⚙️ Ajustes de la App</h3>
+            <div class="divider"></div>
+            
+            <label id="label-username" style="font-size: 14px; font-weight: bold;">Tu Nombre:</label>
+            <input type="text" id="input-username" class="input-ajustes" placeholder="Escribe tu nombre..." oninput="guardarNombre()">
+
+            <label id="label-lang" style="font-size: 14px; font-weight: bold; display:block; margin-bottom:5px;">Idioma / Language:</label>
+            <select id="select-lang" class="select-cal" onchange="cambiarIdiomaGlobal()">
+                <option value="es">Español</option>
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+            </select>
+
+            <label id="label-theme" style="font-size: 14px; font-weight: bold; display:block; margin-bottom:5px;">Cambiar Color de la App (Pastel):</label>
+            <select id="select-color-tema" class="select-cal" onchange="cambiarTemaColor()">
+                </select>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="tab-icon active" id="tab-home" onclick="navegar('home')">🏠<br><span id="nav-start">Inicio</span></button>
+            <button class="tab-icon" id="tab-quran" onclick="navegar('quran')">🎧<br><span id="nav-audio">Audio</span></button>
+            <button class="tab-icon" id="tab-dhikr" onclick="navegar('dhikr')">📿<br><span id="nav-dhikr">Dhikr</span></button>
+            <button class="tab-icon" id="tab-ajustes" onclick="navegar('ajustes')">⚙️<br><span id="nav-settings">Ajustes</span></button>
+        </nav>
+    </div>
+
+    <script>
+        const tg = window.Telegram?.WebApp;
+        if(tg && tg.expand) tg.expand();
+
+        let modoActual = '';
+        let puntosDhikr = 0;
+        let estrellasContador = 0;
+        let idiomaActual = 'es';
+        let nombreUser = 'Hermana';
+        let ayaIndice = 0;
+
+        const ayasComunidad = [
+            { arabe: "لَا تَخْزَنْ إِنَّ اللَّهَ مَعَنَا", es: '"No te entristezcas, porque Alá está con nosotros".', en: '"Do not grieve, for Allah is with us."', ar: '"لَا تَخْزَنْ إِنَّ اللَّهَ مَعَنَا"', fuente: "Sura At-Tawbah (9:40)" },
+            { arabe: "لَا تَخَافَا ۖ إِنَّنِي مَعَكُمَا أَسْمَعُ وَأَرَىٰ", es: '"No temáis, porque en verdad Yo estoy con vosotros, escuchando y viendo".', en: '"Fear not, indeed I am with you, I hear and I see."', ar: '"لَا تَخَافَا ۖ إِنَّنِي مَعَكُمَا أَسْمَعُ وَأَرَىٰ"', fuente: "Sura Ta-Ha (20:46)" },
+            { arabe: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا • إِنَّ مَعَ الْعُسْرِ يُسْرًا", es: '"Porque, en verdad, con la dificultad vendrá la facilidad. Ciertamente, con la dificultad vendrá la facilidad".', en: '"For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease."', ar: '"فَإِنَّ مَعَ الْعُسْرِ يُسْرًا • إِنَّ مَعَ الْعُسْرِ يُسْرًا"', fuente: "Sura Ash-Sharh (94:5-6)" },
+            { arabe: "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ", es: '"Tu Señor no te ha abandonado ni te aborrece. Y la otra vida será mejor para ti".', en: '"Your Lord has not taken leave of you, nor has He detested you."', ar: '"مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ"', fuente: "Sura Ad-Duha (93:3-5)" },
+            { arabe: "يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", es: '"¡Oh, creyentes! Buscad ayuda en la paciencia y en la oración. En verdad, Alá está con los pacientes".', en: '"O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient."', ar: '"يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ"', fuente: "Sura Al-Baqarah (2:153)" },
+            { arabe: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", es: '"Alá no impone a ninguna alma una carga mayor de la que puede soportar".', en: '"Allah does not charge a soul except [with that within] its capacity."', ar: '"لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا"', fuente: "Sura Al-Baqarah (2:286)" },
+            { arabe: "إِنَّمَا أَشْكُو بِثِّي وَحُزْنِي إِلَى اللَّهِ", es: '"Solo expongo mi queja y mi lamento ante Alá".', en: '"I only complain of my suffering and my grief to Allah."', ar: '"إِنَّمَا أَشْكُو بِثِّي وَحُزْنِي إِلَى اللَّهِ"', fuente: "Sura Yusuf (12:86)" }
+        ];
+
+        const traduccionesInterfaz = {
+            es: { 
+                btnCal: "📅 Calendario", btnRank: "🏆 Ranking", subtitle: "Tu espacio de calma y recuerdo diario", question: "¿Cómo te encuentras hoy, hermana?", mens: "🩸 Menstruación o Postparto", emb: "🤰 Embarazo", meno: "🍂 Menopausia u Madurez", gen: "🌸 Estado General", had: "🍯 Hadiths de Curación y Medicina Propética", back: "← Cambiar de modo", backG: "← Volver al inicio", backSimple: "← Volver", subEstado: "Selecciona tu estado actual:", quranTitle: "Escucha el Qur'an y Cálmate", quranSub: "Permite que las palabras de Allah calmen tu cuerpo y tu mente.", dhikrTitle: "Contador de Dhikr", dhikrSub: "Mantén tu lengua húmeda con el recuerdo de Allah.", calTitle: "📅 Registro de Estados de Salud", calSub: "Selecciona el estado que deseas registrar o borrar:", navStart: "Inicio", navAudio: "Audio", navDhikr: "Dhikr", navSettings: "Ajustes", rankTitle: "🏆 Ranking Semanal", doneCycles: "ciclos hechos", ajustesTitle: "⚙️ Ajustes de la App", labelUser: "Tu Nombre:", placeholderUser: "Escribe tu nombre...", labelLang: "Idioma / Language:", labelTheme: "Cambiar Color de la App (Pastel):",
+                yt1: "▶ Versos de Sanación (YouTube)", yt2: "▶ Suras para Calmarte (YouTube)",
+                shapes: ["Forma: Clásica 🌸", "Forma: Tasbih Digital 📟", "Forma: Tasbih de Cuentas 📿", "Forma: Corazón ❤️"],
+                modesDhikr: ["Modo: Libre / Simple", "Modo: Combinado (Sunnah)"],
+                themes: ["Rosa Pastel 🌸", "Lila Pastel 🪻", "Azul Claro Pastel 🩵"],
+                calSelect: ["🩸 Menstruación", "🤰 Embarazo", "🍼 Postparto", "❌ Borrar Registro / Equivocación"],
+                youText: "Tú (Hermana)",
+                sTitle: "✨ ¿Cómo saber si terminó la menstruación según la Sunnah?", sText: "Hay dos signos válidos en el Islam para verificar la pureza (Tuhr):<ul style='margin-left: 15px; margin-top: 5px;'><li><strong>1. Al-Qassah Al-Bayda (El flujo blanco):</strong> Una secreción blanquecina clara al detenerse el sangrado.</li><li><strong>2. Al-Jufuf (La sequedad completa):</strong> Al introducir un algodón, este sale completamente limpio sin rastros marrones o amarillos.</li></ul>" 
+            },
+            en: { 
+                btnCal: "📅 Calendar", btnRank: "🏆 Ranking", subtitle: "Your space of calm and daily remembrance", question: "How are you feeling today, sister?", mens: "🩸 Menstruation or Postpartum", emb: "🤰 Pregnancy", meno: "🍂 Menopause or Maturity", gen: "🌸 General Mood", had: "🍯 Hadiths of Prophetic Medicine", back: "← Change mode", backG: "← Back to home", backSimple: "← Back", subEstado: "Select your current state:", quranTitle: "Listen to the Qur'an & Calm Down", quranSub: "Allow the words of Allah to soothe your body and soul.", dhikrTitle: "Dhikr Counter", dhikrSub: "Keep your tongue moist with the remembrance of Allah.", calTitle: "📅 Health Status Logging", calSub: "Select the status you wish to mark or clear:", navStart: "Home", navAudio: "Audio", navDhikr: "Dhikr", navSettings: "Settings", rankTitle: "🏆 Weekly Ranking", doneCycles: "cycles done", ajustesTitle: "⚙️ App Settings", labelUser: "Your Name:", placeholderUser: "Type your name...", labelLang: "Language / Idioma:", labelTheme: "Change App Theme Color (Pastel):",
+                yt1: "▶ Healing Verses (YouTube)", yt2: "▶ Surahs to Calm Down (YouTube)",
+                shapes: ["Shape: Classic 🌸", "Shape: Digital Tasbih 📟", "Shape: Beads Tasbih 📿", "Shape: Heart ❤️"],
+                modesDhikr: ["Mode: Free / Simple", "Mode: Combined (Sunnah)"],
+                themes: ["Pastel Pink 🌸", "Pastel Purple 🪻", "Pastel Light Blue 🩵"],
+                calSelect: ["🩸 Menstruation", "🤰 Pregnancy", "🍼 Postpartum", "❌ Clear Log / Correction"],
+                youText: "You (Sister)",
+                sTitle: "✨ How to know if menstruation ended according to Sunnah?", sText: "There are two valid signs in Islam to verify purity (Tuhr):<ul style='margin-left: 15px; margin-top: 5px;'><li><strong>1. Al-Qassah Al-Bayda (White Discharge):</strong> A clear white secretion when bleeding stops.</li><li><strong>2. Al-Jufuf (Complete Dryness):</strong> A cotton pad comes out entirely clean with no yellow/brown trace.</li></ul>" 
+            },
+            ar: { 
+                btnCal: "📅 التقويم", btnRank: "🏆 الترتيب", subtitle: "مساحتكِ الخاصّة للهدوء والذِّكر اليومي", question: "كيف تجدين نفسكِ اليوم يا أختي؟", mens: "🩸 الحيض أو النفاس", emb: "🤰 الحمل", meno: "🍂 سن الأمل والنضج", gen: "🌸 الحالة العامة", had: "🍯 أحاديث الشفاء والطب النبوي", back: "← تغيير الوضع", backG: "← العودة للرئيسية", backSimple: "← رجوع", subEstado: "اختاري حالتكِ الحالية:", quranTitle: "استمعي إلى القرآن واطمئني", quranSub: "دعي كلمات الله تهدئ جسدكِ وعقلكِ.", dhikrTitle: "عداد الأذكار", dhikrSub: "اجعلي لسانكِ رطبًا بذكر الله.", calTitle: "📅 سجل الحالات الصحية", calSub: "حددي الحالة التي ترغبين في تسجيلها أو مسحها:", navStart: "الرئيسية", navAudio: "الصوتيات", navDhikr: "الأذكار", navSettings: "الإعدادات", rankTitle: "🏆 الترتيب الأسبوعي", doneCycles: "دورات مكتملة", ajustesTitle: "⚙️ إعدادات التطبيق", labelUser: "اسمكِ:", placeholderUser: "اكتبي اسمكِ هنا...", labelLang: "اللغة / Language:", labelTheme: "تغيير لون التطبيق (باستيل):",
+                yt1: "▶ آيات الشفاء السكينة (يوتيوب)", yt2: "▶ سور مهدئة للقلب (يوتيوب)",
+                shapes: ["شكل: كلاسيكي 🌸", "شكل: مسبحة رقمية 📟", "شكل: مسبحة خرز 📿", "شكل: قلب ❤️"],
+                modesDhikr: ["الوضع: حر / بسيط", "الوضع: مدمج (السنة النبوية)"],
+                themes: ["وردي باستيل 🌸", "أرجواني ليلكي 🪻", "أزرق فاتح هادئ 🩵"],
+                calSelect: ["🩸 فترة الحيض", "🤰 فترة الحمل", "🍼 فترة النفاس", "❌ مسح السجل / تعديل الخطأ"],
+                youText: "أنتِ (الأخت)",
+                sTitle: "✨ كيف تعرفين طهركِ من الحيض وفق السنّة؟", sText: "هناك علامان صحيحتان في الإسلام لمعرفة الطهر:<ul style='margin-left: 15px; margin-top: 5px;'><li><strong>١. القصة البيضاء:</strong> ماء أبيض يدفعه الرحم عند انقطاع الدم.</li><li><strong>٢. الجفوف التام:</strong> أن تخرج القطنة نزيّهة تماماً ليس عليها أثر صفرة أو كدرة.</li></ul>" 
+            }
+        };
+
+        const datos = {
+            menstruacion: {
+                titulos: { es: "🩸 Menstruación y Postparto", en: "🩸 Menstruation & Postpartum", ar: "🩸 الحيض أو النفاس" },
+                estados: [
+                    {
+                        nombres: { es: "Dolor Físico / Malestar", en: "Physical Pain / Discomfort", ar: "ألم جسدي أو تعب" },
+                        arabe: "بِسْمِ اللَّهِ (x3) • أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (x7)",
+                        trads: { es: "En el nombre de Allah. Me refugio en Allah y en Su poder contra el mal de lo que encuentro y temo.", en: "In the name of Allah. I seek refuge in Allah and His power from the evil of what I find.", ar: "بِسْمِ اللَّهِ • أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ" },
+                        frases: { es: "Sunnah: El Profeta (ﷺ) enseñó esta Ruqyah para calmar los dolores físicos y aliviar las molestias del cuerpo.", en: "Sunnah: The Prophet (ﷺ) taught this Ruqyah to relieve bodily pains and reduce physical distress.", ar: "من السنّة: وضع اليد على موضع الألم وقراءة هذه الرقية النبوية الشافية." }
+                    },
+                    {
+                        nombres: { es: "Cansancio / Agotamiento", en: "Fatigue / Exhaustion", ar: "الخمول والإرهاق" },
+                        arabe: "سُبْحَانَ اللَّهِ (x33) • الْحَمْدُ لِلَّهِ (x33) • اللَّهُ أَكْبَرُ (x34)",
+                        trads: { es: "Glorificado sea Allah, Alabado sea Allah, Allah es el más Grande (Antes de dormir).", en: "Glory be to Allah, Praise be to Allah, Allah is Greatest (Before sleeping).", ar: "التسبيح والتحميد والتكبير عند النوم" },
+                        frases: { es: "Sunnah: El Profeta (ﷺ) le dio este remedio de Dhikr a su hija Fatima cuando se quejó de cansancio extremo.", en: "Sunnah: The Prophet taught Fatima this Azkar when she complained of severe physical exhaustion.", ar: "وصية النبي ﷺ لفاطمة رضي الله عنها عند التعب الشديد لتستعيد قوتها." }
+                    },
+                    {
+                        nombres: { es: "Tristeza General / Desánimo", en: "General Sadness / Low Energy", ar: "حزن ضيق النفس" },
+                        arabe: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ وَالْعَجْزِ وَالْكَسَلِ",
+                        trads: { es: "¡Oh Allah! Me refugio en Ti de la ansiedad, la tristeza, la incapacidad y la pereza.", en: "O Allah, I seek refuge in You from anxiety, sorrow, disability, and laziness.", ar: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ" },
+                        frases: { es: "Sunnah: El Profeta usaba este Dua para combatir la tristeza emocional y la pesadez mental.", en: "Sunnah: The Prophet used this supplication to ward off emotional sadness and heavy thoughts.", ar: "دعاء نبوي جامع لإزالة الحزن والضيق العاطفي." }
+                    },
+                    {
+                        nombres: { es: "Tristeza por no rezar", en: "Sad for not praying", ar: "الحزن لعدم الصلاة" },
+                        arabe: "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+                        trads: { es: "¡Oh Allah! Ayúdame a recordarte, agradecerte y adorarte de la mejor manera.", en: "O Allah, help me remember You, thank You, and worship You perfectly.", ar: "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ" },
+                        frases: { es: "Recuerda: Tu abstención de rezar por seguir la ley de Allah es en sí misma un acto de obediencia recompensado.", en: "Remember: Abstaining from prayer out of obedience to Allah's command is a highly rewarded worship.", ar: "ترككِ للصلاة امتثالاً لأمر الله الشرعي هو عبادة تؤجرين عليها كالصلاة تماماً." }
+                    },
+                    {
+                        nombres: { es: "Ira / Irritación / Humor", en: "Anger / Irritability / Mood", ar: "الغضب والتوتر النفسي" },
+                        arabe: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ • اللَّهُمَّ اغْفِرْ لِي ذَنْبِي وَأَذْهِبْ غَيْظَ قَلْبِي",
+                        trads: { es: "Me refugio en Allah del demonio maldito. ¡Oh Allah! Perdona mi pecado y disipa la ira de mi corazón.", en: "I seek refuge in Allah from the accursed Satan. O Allah, forgive my sin and remove anger from my heart.", ar: "الاستعاذة بالله ودعاء إذهاب غيظ وسخونة الصدر" },
+                        frases: { es: "Sunnah: El Mensajero enseñó que refugiarse en Allah y cambiar de postura apaga de inmediato el fuego de la ira hormonal.", en: "Sunnah: The Messenger taught that seeking refuge and changing posture immediately cools down hormonal anger.", ar: "أمرنا النبي ﷺ بالاستعاذة والهدوء لأن الغضب جمرة من الشيطان." }
+                    }
+                ]
+            },
+            embarazo: {
+                titulos: { es: "🤰 Modo Embarazo", en: "🤰 Pregnancy Mode", ar: "🤰 وضع الحمل" },
+                estados: [
+                    {
+                        nombres: { es: "Náuseas / Cansancio", en: "Nausea / Fatigue", ar: "غثيان وتعب الحمل" },
+                        arabe: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي",
+                        trads: { es: "¡Oh Allah! Sana mi cuerpo, sana mi oído, sana mi vista.", en: "O Allah, make my body healthy, make my hearing healthy, make my sight healthy.", ar: "اللَّهُمَّ عَافِنِي فِي بَدَنِي" },
+                        frases: { es: "Cada molestia que sientes está esculpiendo tu recompensa espiritual por albergar una nueva vida.", en: "Every discomfort you face is molding your divine reward for safeguarding a new soul.", ar: "كل مشقة تمرين بها في جسدك تؤجرين عليها وتثقل ميزان حسناتك." }
+                    },
+                    {
+                        nombres: { es: "Dua para mi Bebé", en: "Dua for my Baby", ar: "دعاء لجنيني" },
+                        arabe: "رَبِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً ۖ إِنَّكَ سَمِيعُ الدُّعَاءِ",
+                        trads: { es: "Señor mío, concédeme una descendencia buena. Tú escuchas los ruegos.", en: "My Lord, grant me from Yourself a good offspring. Indeed, You are the Hearer of supplication.", ar: "ربِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً" },
+                        frases: { es: "Sunnah: Esta es la hermosa súplica que hacía el Profeta Zakariya pidiendo por su descendencia pura.", en: "Sunnah: This is the beautiful supplication of Prophet Zakariya for a pure, blessed lineage.", ar: "دعاء الأنبياء العظيم لحفظ الذرية الصالحة البارة." }
+                    },
+                    {
+                        nombres: { es: "Miedo al Parto", en: "Fear of Labor", ar: "الخوف من الولادة" },
+                        arabe: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ • عَلَى اللَّهِ تَوَكَّلْنَا",
+                        trads: { es: "Allah es suficiente para nosotros, y Él es el mejor Guardián. En Allah nos encomendamos.", en: "Allah is sufficient for us, and He is the best Disposer of affairs. Upon Allah we rely.", ar: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ" },
+                        frases: { es: "Confía: Allah ha diseñado tu cuerpo con perfecta sabiduría para este momento. No estás sola.", en: "Trust: Allah has crafted your body with absolute wisdom for this exact journey. You are perfectly safe.", ar: "الله سبحانه جعل في جسدكِ القدرة، ففوضي أمرك إليه واطمئني." }
+                    },
+                    {
+                        nombres: { es: "Preocupación / Futuro", en: "Anxious / Future", ar: "القلق من المستقبل" },
+                        arabe: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَZَنِ",
+                        trads: { es: "¡Oh Allah! Me refugio en Ti de la ansiedad y la tristeza.", en: "O Allah, I seek refuge in You from anxiety and sorrow.", ar: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ" },
+                        frases: { es: "Sunnah: El Profeta recurría a este Dua para despejar la mente de temores sobre el mañana y el destino.", en: "Sunnah: The Prophet used this prayer to clear the mind from worries about tomorrow and destiny.", ar: "استعاذة نبوية من الهم الذي يثقل العقل ويجلب المخاوف." }
+                    }
+                ]
+            },
+            menopausia: {
+                titulos: { es: "🍂 Menopausia u Madurez", en: "🍂 Menopause & Maturity", ar: "🍂 سن الأمل والنضج" },
+                estados: [
+                    {
+                        nombres: { es: "Sofocos / Calores", en: "Hot Flashes", ar: "هبات ساخنة" },
+                        arabe: "اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ وَاشْفِ لَا شِفَاء...َ إِلَّا شِفَاؤُكَ",
+                        trads: { es: "¡Oh Allah, Señor de la humanidad! Aleja el daño y cura.", en: "O Allah, Lord of mankind, remove the harm and heal.", ar: "اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ" },
+                        frases: { es: "Sunnah: Súplica clásica de protección y bienestar físico que alivia los desequilibrios corporales.", en: "Sunnah: Prophet's comprehensive prayer for health and restoring bodily balance.", ar: "دعاء الشفاء الذي كان يرقي به النبي ﷺ للتخفيف من آلام الجسد." }
+                    },
+                    {
+                        nombres: { es: "Insomnio / Descanso", en: "Insomnia", ar: "الأرق وعدم النوم" },
+                        arabe: "اللَّهُمَّ غَارَتِ النُّجُومُ وَهَدَأَتِ الْعُيُونُ وَأَنْتَ حَيٌّ قَيُّومٌ أَنِمْ عَيْنِي",
+                        trads: { es: "¡Oh Allah! Las estrellas se han ocultado, los ojos descansan, Tú eres el Viviente, dale paz a mi ojo.", en: "O Allah, stars have faded, eyes have rested, and You are the Ever-Living, grant sleep to my eyes.", ar: "دعاء الأرق وزوال السهر" },
+                        frases: { es: "Sunnah: El Profeta enseñó este bello recuerdo para alcanzar la serenidad cuando el sueño es difícil.", en: "Sunnah: Recited for deep tranquility when rest is hard to reach due to internal anxiety.", ar: "وصية نبوية غالية لمن جافاه النوم والراحة ليلاً ليطمئن قلبه." }
+                    },
+                    {
+                        nombres: { es: "Tristeza por la edad", en: "Sad about Aging", ar: "الحزن بسبب التقدم في السن" },
+                        arabe: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أُرَدَّ إِلَىٰ أَرْذَلِ الْعُمُرِ • اللَّهُمَّ اجْعَلْ خَيْرَ عُمُرِي آخِرَهُ",
+                        trads: { es: "¡Oh Allah! Me refugio en Ti de llegar a la edad más vulnerable. Oh Allah, haz que la mejor parte de mi vida sea el final.", en: "O Allah! I seek refuge in You from being sent back to a senile age. O Allah, make the best part of my life its end.", ar: "اللَّهُمَّ اجْعَلْ خَيْرَ عُمُرِي آخِرَهُ وَخَيْرَ عَمَلِي خَوَاتِيمَهُ" },
+                        frases: { es: "Sunnah: El Profeta pedía bendición en los años avanzados. Tu madurez es una etapa de honor, luz y sabiduría ante Allah.", en: "Sunnah: The Prophet prayed for blessings in advanced age. Your maturity is an era of light and high spiritual value.", ar: "من السنّة الاستعاذة من العجز. شيبتكِ في الإسلام نور ووقار وأجر عظيم عند الله." }
+                    },
+                    {
+                        nombres: { es: "Nerviosismo / Tensión", en: "Nervousness / Tension", ar: "العصبية والتوتر" },
+                        arabe: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
+                        trads: { es: "Ciertamente, en el recuerdo de Allah sosiegan los corazones.", en: "Verily, in the remembrance of Allah do hearts find rest.", ar: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ" },
+                        frases: { es: "Recuerda: El Dhikr constante reduce el cortisol y devuelve el equilibrio emocional a tu día.", en: "Remember: Constant Dhikr stabilizes internal stress and restores emotional control.", ar: "ذكر الله الدائم يذهب حرارة الصدر والضيق النفسي." }
+                    }
+                ]
+            },
+            general: {
+                titulos: { es: "🌸 Estado General Emocional", en: "🌸 General Emotional State", ar: "🌸 الحالة النفسية العامة" },
+                estados: [
+                    {
+                        nombres: { es: "Enfadada / Irritada", en: "Angry / Irritated", ar: "غاضبة" },
+                        arabe: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+                        trads: { es: "Me refugio en Allah del demonio maldito.", en: "I seek refuge in Allah from the accursed Satan.", ar: "الاستعاذة من الشيطان عند الغضب" },
+                        frases: { es: "Sunnah: El Profeta (ﷺ) dijo que el enfado desaparece de inmediato al buscar refugio en Allah.", en: "Sunnah: The Prophet said anger vanishes when seeking refuge in Allah.", ar: "قال النبي ﷺ: إني لأعلم كلمة لو قالها لذهب عنه ما يجد." }
+                    },
+                    {
+                        nombres: { es: "Triste / Agobiada", en: "Sad / Overwhelmed", ar: "حزينة ومهمومة" },
+                        arabe: "اللَّهُ اللَّهُ رَبِّي Lَا أُشْرِكُ بِهِ شَيْئًا",
+                        trads: { es: "Allah, Allah es mi Señor, no asocio nada con Él.", en: "Allah, Allah is my Lord, I associate nothing with Him.", ar: "اللَّهُ اللَّهُ رَبِّي لَا أُشْرِكُ بِهِ شَيْئًا" },
+                        frases: { es: "Sunnah: El Profeta enseñó que este es el ruego ideal para disipar momentos de angustia severa.", en: "Sunnah: The Prophet taught this specific phrase for times of deep, overwhelming distress.", ar: "دعاء الكرب العظيم وإزالة الضيق من الصدر." }
+                    },
+                    {
+                        nombres: { es: "Con Estrés / Presión", en: "Stressed / Overworked", ar: "مضغوطة ونفسيتي متعبة" },
+                        arabe: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+                        trads: { es: "No hay fuerza ni poder excepto en Allah.", en: "There is no might nor power except with Allah.", ar: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ" },
+                        frases: { es: "Sunnah: Es un tesoro del Paraíso que descarga el peso de tus responsabilidades directamente sobre Allah.", en: "Sunnah: It is a treasure from Paradise that unloads all your workload onto Allah.", ar: "كنز من كنوز الجنة لتيسير الأمور الصعبة وتخفيف الأحمال." }
+                    },
+                    {
+                        nombres: { es: "Feliz / Agradecida", en: "Happy / Grateful", ar: "سعيدة ممتنة" },
+                        arabe: "الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ",
+                        trads: { es: "Alabado sea Allah por Cuya gracia se completan las buenas obras.", en: "Praise be to Allah by Whose favor good things are accomplished.", ar: "الحمد لله الذي بنعمته تتم الصالحات" },
+                        frases: { es: "Sunnah: El Profeta exclamaba esto cada vez que recibía una noticia que alegraba su corazón.", en: "Sunnah: The Prophet said this whenever he received joyful tidings.", ar: "كان النبي ﷺ يقولها إذا رأى ما يسرّه شكراً لله." }
+                    }
+                ]
+            },
+            hadiths: {
+                titulos: { es: "🍯 Medicina Propética y Remedios", en: "🍯 Prophetic Remedies", ar: "🍯 الطب النبوي الشافي" },
+                estados: [
+                    {
+                        nombres: { es: "La Miel (Shifá)", en: "Honey (Healing)", ar: "العسل" },
+                        arabe: "فِيهِ شِفَاءٌ لِّلنَّاسِ",
+                        trads: { es: "Contiene curación para la humanidad. (Sura An-Nahl)", en: "In it is healing for mankind. (Surah An-Nahl)", ar: "فيه شفاء للناس" },
+                        frases: { es: "Sunnah: El Profeta dijo: 'La curación está en tres: un trago de miel...'", en: "Sunnah: The Prophet said: 'Healing is in three things: a drink of honey...'", ar: "قال النبي ﷺ: الشِّفاءُ في ثلاثةٍ: شَربةِ عَسَلٍ..." }
+                    },
+                    {
+                        nombres: { es: "Hinojo Negro / Habbat", en: "Black Seed", ar: "الحبة السوداء" },
+                        arabe: "إِنَّ فِي الْحَبَّةِ السَّوْدَاءِ شِفَاءً مِنْ كُلِّ دَاءٍ إِلاَّ السَّامَ",
+                        trads: { es: "En la semilla negra hay cura para toda enfermedad excepto la muerte.", en: "In the black seed there is healing for every disease except death.", ar: "شِفَاءٌ مِنْ كُلِّ دَاءٍ إِلاَّ السَّامَ" },
+                        frases: { es: "Sunnah: Potente remedio recomendado por el Mensajero de Allah (ﷺ) para fortalecer defensas.", en: "Sunnah: Powerful physical remedy praised by Allah's Messenger for physical ailments.", ar: "حديث صحيح في الحبة السوداء كعلاج لكل داء." }
+                    },
+                    {
+                        nombres: { es: "La Ventosa / Hijama", en: "Cupping (Hijama)", ar: "الحجامة" },
+                        arabe: "خَيْرُ مَا تَدَاوَيْتُمْ بِهِ الْحِجَامَةُ",
+                        trads: { es: "El mejor remedio con el que podéis trataros es la Hijama.", en: "The best medicine you can treat yourselves with is cupping.", ar: "خَيْرُ مَا تَدَاوَيْتُمْ بِهِ الْحِجَامَةُ" },
+                        frases: { es: "Sunnah: Práctica clínica altamente recomendada por los ángeles durante el viaje nocturno Al-Isra.", en: "Sunnah: Highly recommended clinical practice supported by angels during Al-Isra.", ar: "أوصت بها الملائكة النبي ﷺ في ليلة الإسراء والمعراج." }
+                    }
+                ]
+            }
+        };
+
+        function rotarAya() {
+            ayaIndice = (ayaIndice + 1) % ayasComunidad.length;
+            const item = ayasComunidad[ayaIndice];
+            document.getElementById('aya-home-arabe').innerText = item.arabe;
+            document.getElementById('aya-home-texto').innerText = item[idiomaActual];
+            document.getElementById('aya-home-fuente').innerText = item.fuente;
+        }
+
+        function cambiarTemaColor() {
+            const tema = document.getElementById('select-color-tema').value;
+            if(tema === 'rosa') {
+                document.documentElement.style.setProperty('--bg-dinamico', 'linear-gradient(135deg, #FFF0F5 0%, #E6E6FA 100%)');
+            } else if(tema === 'lila') {
+                document.documentElement.style.setProperty('--bg-dinamico', 'linear-gradient(135deg, #E6E6FA 0%, #D8BFD8 100%)');
+            } else if(tema === 'azul') {
+                document.documentElement.style.setProperty('--bg-dinamico', 'linear-gradient(135deg, #E0F7FA 0%, #B2EBF2 100%)');
+            }
+        }
+
+        function cambiarFormaTasbih() {
+            const forma = document.getElementById('select-shape').value;
+            const el = document.getElementById('tasbih-interactivo');
+            el.className = '';
+            
+            if(forma === '0') el.classList.add('tasbih-classic');
+            if(forma === '1') el.classList.add('tasbih-digital');
+            if(forma === '2') el.classList.add('tasbih-bolas');
+            if(forma === '3') el.classList.add('tasbih-corazon');
+        }
+
+        function cambiarModoCombinado() {
+            const modoDhikr = document.getElementById('select-modo-dhikr').value;
+            const selectDhikr = document.getElementById('select-dhikr');
+            if(modoDhikr === '1') {
+                puntosDhikr = 0;
+                selectDhikr.value = "SubhanAllah";
+                selectDhikr.disabled = true;
+                document.getElementById('contador-puntos').innerText = puntosDhikr;
+            } else {
+                selectDhikr.disabled = false;
+            }
+        }
+
+        function cambiarIdiomaGlobal() {
+            idiomaActual = document.getElementById('select-lang').value;
+            const t = traduccionesInterfaz[idiomaActual];
+            
+            // Textos superiores e inicio
+            document.getElementById('btn-top-cal').innerText = t.btnCal;
+            document.getElementById('btn-top-rank').innerText = t.btnRank;
+            document.getElementById('app-subtitle').innerText = t.subtitle;
+            document.getElementById('main-question').innerText = t.question;
+            document.getElementById('btn-modo-mens').innerHTML = t.mens;
+            document.getElementById('btn-modo-emb').innerHTML = t.emb;
+            document.getElementById('btn-modo-meno').innerHTML = t.meno;
+            document.getElementById('btn-modo-gen').innerHTML = t.gen;
+            document.getElementById('btn-modo-had').innerHTML = t.had;
+            
+            // Botones volver
+            document.getElementById('btn-back').innerText = t.back;
+            document.getElementById('btn-back-cal').innerText = t.backSimple;
+            document.getElementById('btn-back-rank').innerText = t.backSimple;
+            
+            // Pantallas
+            document.getElementById('subtitle-estado').innerText = t.subEstado;
+            document.getElementById('quran-title').innerText = t.quranTitle;
+            document.getElementById('quran-subtitle').innerText = t.quranSub;
+            document.getElementById('dhikr-title').innerText = t.dhikrTitle;
+            document.getElementById('dhikr-subtitle').innerText = t.dhikrSub;
+            
+            // Botones de YouTube traducidos por completo
+            document.getElementById('yt-link-1').innerText = t.yt1;
+            document.getElementById('yt-link-2').innerText = t.yt2;
+            
+            // Calendario y ranking
+            document.getElementById('cal-title').innerText = t.calTitle;
+            document.getElementById('cal-subtitle').innerText = t.calSub;
+            document.getElementById('box-sunnah-gui').innerHTML = `<strong style="color:#8B008B; display:block; margin-bottom:5px;">${t.sTitle}</strong>${t.sText}`;
+            document.getElementById('rank-title').innerText = t.rankTitle;
+            document.getElementById('text-cycles-done').innerText = t.doneCycles;
+            
+            // Ajustes
+            document.getElementById('ajustes-title').innerText = t.ajustesTitle;
+            document.getElementById('label-username').innerText = t.labelUser;
+            document.getElementById('input-username').placeholder = t.placeholderUser;
+            document.getElementById('label-lang').innerText = t.labelLang;
+            document.getElementById('label-theme').innerText = t.labelTheme;
+            
+            // Tabs menú inferior
+            document.getElementById('nav-start').innerText = t.navStart;
+            document.getElementById('nav-audio').innerText = t.navAudio;
+            document.getElementById('nav-dhikr').innerText = t.navDhikr;
+            document.getElementById('nav-settings').innerText = t.navSettings;
+            
+            // Rellenar selectores dinámicos para que cambien de idioma al instante
+            actualizarSelectoresDinamicos(t);
+            
+            rotarAya();
+            if(modoActual !== '') cambiarModo(modoActual);
+            actualizarDatos();
+        }
+
+        function actualizarSelectoresDinamicos(t) {
+            // Selector de formas
+            const shapeSel = document.getElementById('select-shape');
+            const shapeVal = shapeSel.value || "0";
+            shapeSel.innerHTML = t.shapes.map((s, idx) => `<option value="${idx}">${s}</option>`).join('');
+            shapeSel.value = shapeVal;
+
+            // Selector modo dhikr
+            const modeSel = document.getElementById('select-modo-dhikr');
+            const modeVal = modeSel.value || "0";
+            modeSel.innerHTML = t.modesDhikr.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+            modeSel.value = modeVal;
+
+            // Selector de temas
+            const themeSel = document.getElementById('select-color-tema');
+            const themeVal = themeSel.value || "rosa";
+            const keys = ["rosa", "lila", "azul"];
+            themeSel.innerHTML = t.themes.map((themeStr, idx) => `<option value="${keys[idx]}">${themeStr}</option>`).join('');
+            themeSel.value = themeVal;
+
+            // Selector de tipo registro calendario
+            const calSel = document.getElementById('cal-tipo-registro');
+            const calVal = calSel.value || "mens";
+            const calKeys = ["mens", "emb", "post", "borrar"];
+            calSel.innerHTML = t.calSelect.map((cStr, idx) => `<option value="${calKeys[idx]}">${cStr}</option>`).join('');
+            calSel.value = calVal;
+        }
+
+        function cambiarModo(modo) {
+            modoActual = modo;
+            document.getElementById('screen-inicio').classList.remove('active');
+            document.getElementById('screen-estados').classList.add('active');
+            document.getElementById('titulo-modo').innerText = datos[modo].titulos[idiomaActual];
+            document.getElementById('card-resultado').style.display = 'none';
+
+            const grid = document.getElementById('grid-dinamico');
+            grid.innerHTML = '';
+            datos[modo].estados.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-estado';
+                btn.id = `btn-est-${index}`;
+                btn.innerText = item.nombres[idiomaActual];
+                btn.onclick = () => mostrarContenido(index);
+                grid.appendChild(btn);
+            });
+        }
+
+        function mostrarContenido(index) {
+            document.querySelectorAll('.btn-estado').forEach(el => el.classList.remove('selected'));
+            const selectedBtn = document.getElementById(`btn-est-${index}`);
+            if(selectedBtn) selectedBtn.classList.add('selected');
+
+            const item = datos[modoActual].estados[index];
+            document.getElementById('dua-arabe').innerText = item.arabe;
+            document.getElementById('dua-trad').innerText = item.trads[idiomaActual];
+            document.getElementById('frase-mot').innerText = item.frases[idiomaActual];
+            document.getElementById('card-resultado').style.display = 'block';
+        }
+
+        function volverInicio() {
+            modoActual = '';
+            document.getElementById('screen-estados').classList.remove('active');
+            document.getElementById('screen-calendario').classList.remove('active');
+            document.getElementById('screen-ranking').classList.remove('active');
+            document.getElementById('screen-inicio').classList.add('active');
+        }
+
+        function incrementarDhikr() {
+            puntosDhikr++;
+            const modoDhikr = document.getElementById('select-modo-dhikr').value;
+            const selectDhikr = document.getElementById('select-dhikr');
+
+            if(modoDhikr === '1') { // Modo Combinado
+                if(puntosDhikr <= 33) selectDhikr.value = "SubhanAllah";
+                else if(puntosDhikr <= 66) selectDhikr.value = "Alhamdulillah";
+                else if(puntosDhikr <= 99) selectDhikr.value = "Allahu Akbar";
+                else if(puntosDhikr === 100) {
+                    estrellasContador++;
+                    alert(idiomaActual === 'es' ? "¡Completaste el ciclo de la Sunnah de 100 repeticiones! ⭐" : (idiomaActual === 'en' ? "Sunnah cycle of 100 completed! ⭐" : "اكتملت دورة السنة 100 من الأذكار! ⭐"));
+                    puntosDhikr = 0;
+                    selectDhikr.value = "SubhanAllah";
+                }
+            } else {
+                if (puntosDhikr === 33 || puntosDhikr === 100) {
+                    estrellasContador++;
+                }
+            }
+            document.getElementById('contador-puntos').innerText = puntosDhikr;
+            actualizarDatos();
+        }
+
+        function guardarNombre() {
+            nombreUser = document.getElementById('input-username').value || 'Hermana';
+            actualizarDatos();
+        }
+
+        function actualizarDatos() {
+            const t = traduccionesInterfaz[idiomaActual];
+            document.getElementById('rank-name').innerText = `${nombreUser} (${t.youText})`;
+            document.getElementById('rank-pts').innerText = puntosDhikr;
+            document.getElementById('star-cycles').innerText = estrellasContador;
+        }
+
+        function cargarCalendario() {
+            const grid = document.getElementById('cal-grid-dias');
+            grid.innerHTML = '';
+            for(let i=1; i<=30; i++) {
+                const day = document.createElement('div');
+                day.className = 'cal-day';
+                day.innerText = i;
+                day.onclick = () => {
+                    const tipo = document.getElementById('cal-tipo-registro').value;
+                    if(tipo === 'borrar') {
+                        day.className = 'cal-day';
+                    } else {
+                        day.className = 'cal-day'; 
+                        if(tipo === 'mens') day.classList.add('active-mens');
+                        if(tipo === 'emb') day.classList.add('active-emb');
+                        if(tipo === 'post') day.classList.add('active-post');
+                    }
+                };
+                grid.appendChild(day);
+            }
+        }
+
+        function navegar(pantalla) {
+            document.querySelectorAll('audio').forEach(audio => audio.pause());
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tabs button').forEach(t => t.classList.remove('active'));
+
+            if(pantalla === 'home') {
+                if (modoActual === '') document.getElementById('screen-inicio').classList.add('active');
+                else document.getElementById('screen-estados').classList.add('active');
+                document.getElementById('tab-home').classList.add('active');
+            } else if(pantalla === 'quran') {
+                document.getElementById('screen-quran').classList.add('active');
+                document.getElementById('tab-quran').classList.add('active');
+            } else if(pantalla === 'dhikr') {
+                document.getElementById('screen-dhikr').classList.add('active');
+                document.getElementById('tab-dhikr').classList.add('active');
+            } else if(pantalla === 'ajustes') {
+                document.getElementById('screen-ajustes').classList.add('active');
+                document.getElementById('tab-ajustes').classList.add('active');
+            } else if(pantalla === 'calendario') {
+                document.getElementById('screen-calendario').classList.add('active');
+                cargarCalendario();
+            } else if(pantalla === 'ranking') {
+                document.getElementById('screen-ranking').classList.add('active');
+            }
+        }
+
+        function resetContador() { puntosDhikr = 0; document.getElementById('contador-puntos').innerText = puntosDhikr; }
+
+        window.onload = () => {
+            cambiarIdiomaGlobal();
+        };
+    </script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt, fn) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (fn) e.onclick = fn; return e; };
+let S = { days: {}, name: '', photo: '🌸', year: '', dhikr: 0, preg: false };
+try { Object.assign(S, JSON.parse(localStorage.getItem('nisat') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('nisat', JSON.stringify(S)); } catch (e) { alert('No se pudo guardar en este móvil.'); } };
+const key = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const add = (k, n) => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() + n); return key(d); };
+const diff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+const hoy = () => key(new Date());
+const dia = k => S.days[k] || {};
+const set = (k, o) => { S.days[k] = { ...dia(k), ...o }; save(); };
+const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
+let sel = hoy(), mes = new Date();
+
+// Arreglos de texto del código original
+datos.general.estados[1].arabe = 'اللَّهُ اللَّهُ رَبِّي لَا أُشْرِكُ بِهِ شَيْئًا';
+datos.embarazo.estados[3].arabe = 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ';
+datos.menopausia.estados[0].arabe = 'اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ وَاشْفِ، لَا شِفَاءَ إِلَّا شِفَاؤُكَ';
+datos.hadiths.estados[1].nombres.es = 'Comino negro (Habba sawda)';
+
+document.head.appendChild(el('style', '', `
+body{padding:0;background:var(--bg-dinamico) fixed}
+.container{max-width:none;min-height:100vh;border:0;border-radius:0;box-shadow:none;background:#FFFBF8;padding:16px 16px 90px}
+.btn-top-calendario,.ranking-top-btn,.nav-tabs:not(.n2),#cal-tipo-registro,#cal-subtitle{display:none!important}
+header{margin:8px 0}
+.top,.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.av{width:48px;height:48px;border-radius:50%;border:2px solid #FFB6C1;background:#FFF0F5 center/cover;font-size:24px}
+.b{border:1px solid #E6D5EA;background:#fff;color:#4A374A;border-radius:20px;padding:9px 14px;font-weight:600;cursor:pointer}
+.b.on{background:#FFD1DC;border-color:#DB7093}
+.card{background:#fff;border-radius:22px;padding:14px;margin:12px 0;box-shadow:0 4px 18px #d8bfd844}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.d{aspect-ratio:1;border:0;border-radius:50%;background:none;color:#4A374A}
+.d.m{background:#FFB6C1}.d.o{background:#FFE9A8}.d.sel{outline:2px solid #8B008B}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.big{display:block;width:100%;margin:10px 0;padding:15px;font-size:15px}
+.n2{position:fixed;bottom:0;left:0;right:0;margin:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:9}
+textarea{width:100%;border:1px solid #D8BFD8;border-radius:12px;padding:10px;min-height:70px}
+svg{width:100%;max-width:340px;display:block;margin:auto}
+.container{background:none}
+body::before,body::after{content:'';position:fixed;width:110px;height:110px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M5 100Q30 70 55 40M30 72Q55 75 70 65' stroke='%23b5a896' stroke-width='2' fill='none'/><g id='f' fill='%23f7a1bd'><ellipse cx='60' cy='21' rx='9' ry='14' transform='rotate(0 60 35)'/><ellipse cx='60' cy='21' rx='9' ry='14' transform='rotate(72 60 35)'/><ellipse cx='60' cy='21' rx='9' ry='14' transform='rotate(144 60 35)'/><ellipse cx='60' cy='21' rx='9' ry='14' transform='rotate(216 60 35)'/><ellipse cx='60' cy='21' rx='9' ry='14' transform='rotate(288 60 35)'/><circle cx='60' cy='35' r='5' fill='%23c2456f'/></g><use href='%23f' transform='translate(40 40) scale(.55)'/></svg>") center/contain no-repeat;pointer-events:none;z-index:1;opacity:.75}
+body::before{right:-40px;top:200px;transform:rotate(-20deg)}
+body::after{left:-60px;bottom:50px}
+.card{background:#FFE9F0}
+.quien{display:flex;gap:8px;align-items:center}
+.d{background:#FFF7FA}.d.fl{border-radius:40% 40% 45% 45%}.d.m{background:#F7789B;color:#fff}.d.o{background:#E4D0F0}
+.ley{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-size:11px}.ley span::before{content:'● ';color:var(--c)}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:22px;padding:16px 8px;background:#FFE0EA;color:#6B2455}
+.tile span{font-size:28px}.ancho{width:100%;margin:12px 0}.lila{background:#F0E0F5}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sint .b{background:#FFD6E6;border:0}.sint .b.on{background:#F7789B;color:#fff}
+.ener .b{background:#FFE3A6;border:0}.ener .b.on{background:#FFA374}
+.d.m,.mk-m.on{background:#E8384F;color:#fff}.d.e,.mk-e.on{background:#5AA9E6;color:#fff}.d.me,.mk-me.on{background:#F59A3E;color:#fff}
+.d.pp,.mk-pp.on{background:#C71585;color:#fff}.mk-m{border-color:#E8384F}.mk-e{border-color:#5AA9E6}.mk-me{border-color:#F59A3E}
+.container{padding-bottom:120px}.n2 .tab-icon{flex:1;line-height:1.6;font-size:15px;white-space:pre-line}
+.tile.ancho{background:#FFE0EA}
+.container{background:none}
+svg text{font-family:Georgia,serif}
+.tile.ancho{display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;text-align:left;align-items:center;padding:16px}
+.ancho span{grid-row:span 2}.ancho small{grid-column:2}.ancho::after{content:'›';grid-column:3;grid-row:1/3;font-size:26px}
+.big.guardar,.btn-modo{border-radius:40px}.big.guardar{background:#D9A9CF;color:#fff;font-size:18px}
+`));
+
+const box = $('screen-inicio').parentNode, nav = document.querySelector('.nav-tabs');
+const screen = id => { const s = el('div', 'screen'); s.id = 'screen-' + id; box.insertBefore(s, nav); return s; };
+['seguimiento', 'analisis', 'contenido', 'perfil'].forEach(screen);
+
+function ciclo() {
+  const m = Object.keys(S.days).filter(k => S.days[k].m && k <= hoy()).sort();
+  const reglas = [];
+  m.forEach(k => { const r = reglas[reglas.length-1]; if (r && diff(r.fin, k) <= 2) r.fin = k; else reglas.push({ ini: k, fin: k }); });
+  const lens = reglas.slice(1).map((r, i) => diff(reglas[i].ini, r.ini));
+  const last = reglas[reglas.length-1];
+  return { reglas, lens, last,
+    len: lens.length ? avg(lens.slice(-6)) : null,
+    per: reglas.length ? avg(reglas.map(r => diff(r.ini, r.fin) + 1)) : null,
+    n: last ? diff(last.ini, hoy()) + 1 : null };
+}
+
+const FASES = { menstrual: ['#F28CA0', 'Fase menstrual: días de sangrado.'], folicular: ['#FFD9A0', 'Fase folicular: el cuerpo prepara un nuevo óvulo.'], ovulación: ['#FFE97A', 'Ovulación estimada: la fecha real puede variar.'], lútea: ['#C9A7E0', 'Fase lútea: etapa previa a la siguiente regla.'] };
+function fase(d, c) {
+  const ov = c.len - 14;
+  return d <= c.per ? 'menstrual' : d < ov - 1 ? 'folicular' : d <= ov + 1 ? 'ovulación' : 'lútea';
+}
+
+const embarazada = () => { const k = Object.keys(S.days).filter(k => k <= hoy() && (dia(k).e || dia(k).m || dia(k).me)).sort().pop(); return !!(k && dia(k).e); };
+function duaEmbarazo() {
+  const c = el('div', 'card');
+  c.append(el('p', 'subtitle', '¡Felicidades! Que Allah os bendiga, os conceda bienestar y os otorgue una descendencia piadosa.'),
+    el('p', 'arabe', 'رَبِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً ۖ إِنَّكَ سَمِيعُ الدُّعَاءِ'),
+    el('p', 'subtitle', 'Señor mío, concédeme una descendencia buena. Tú escuchas los ruegos. (Corán 3:38)'));
+  return c;
+}
+
+function corazon() {
+  S.preg = embarazada();
+  const c = ciclo(), card = el('div'), ok = c.len && !S.preg, total = ok ? c.len : 28;
+  const actual = c.last && c.n <= total ? diff(c.last.ini, c.last.fin) + 1 : 0;
+  const col = d => S.preg ? '#D8BFD8' : d <= actual ? '#EE5C86' : !ok ? '#F3E1EA' : { menstrual: '#F7A8BC', folicular: '#D9BCE8', 'ovulación': '#B96FB8', 'lútea': '#FFCDA8' }[fase(d, c)];
+  const pt = d => { const t = d / total * 2 * Math.PI; return [16*Math.sin(t)**3, -(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))]; };
+  let p = '';
+  for (let d = 1; d <= total; d++) p += `<polyline data-d="${d}" points="${[0,.25,.5,.75,1].map(i => pt(d-1+i).join()).join(' ')}" fill="none" stroke="${col(d)}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const t = (id, y, z) => `<text id="${id}" x="0" y="${y}" font-size="${z}" text-anchor="middle" fill="#6B2455"></text>`;
+  p += t('h1', -5, 1.7) + t('h2', 0, 4.6) + t('h3', 3.5, 1.6) + t('h4', 6.5, 1.6) + '<circle id="bola" r="2.6" fill="#fff" stroke="#8B3A7E" stroke-width="1"/>';
+  card.innerHTML = `<svg viewBox="-19 -15 38 35">${p}</svg><div class="ley"><span style="--c:#EE5C86">Menstruación</span><span style="--c:#D9BCE8">Folicular</span><span style="--c:#B96FB8">Ovulación</span><span style="--c:#FFCDA8">Lútea</span></div>`;
+  const info = el('p', 'subtitle', S.preg ? '' : ok ? 'Las fechas son estimaciones.' : 'Con dos menstruaciones registradas verás las estimaciones.');
+  card.appendChild(info);
+  if (S.preg) card.appendChild(duaEmbarazo());
+  const svg = card.querySelector('svg'), hoyN = c.n && c.n <= total ? c.n : 1;
+  const mover = d => {
+    const [x, y] = pt(d - .5), q = id => svg.querySelector('#' + id), falta = ok ? c.len - d + 1 : 0;
+    q('bola').style.display = c.n ? '' : 'none'; q('bola').setAttribute('cx', x); q('bola').setAttribute('cy', y);
+    q('h1').textContent = new Date(add(hoy(), c.n ? d - hoyN : 0) + 'T12:00').toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' });
+    q('h2').textContent = c.n ? 'Día ' + d : 'Hoy';
+    q('h3').textContent = falta > 0 ? `Periodo en ${falta} días, in shaa Allah` : c.n ? 'del ciclo' : 'Marca tu regla';
+    q('h4').textContent = ok ? 'Fase ' + fase(d, c) : '';
+  };
+  const arrastrar = e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 38 - 19, y = (e.clientY - r.top) / r.height * 35 - 15;
+    let mejor = 1, min = 1e9;
+    for (let d = 1; d <= total; d++) { const [a, b] = pt(d - .5), dist = (a-x)**2 + (b-y)**2; if (dist < min) { min = dist; mejor = d; } }
+    mover(mejor);
+  };
+  svg.style.touchAction = 'none';
+  svg.onpointerdown = e => { svg.setPointerCapture(e.pointerId); arrastrar(e); };
+  svg.onpointermove = e => { if (e.buttons) arrastrar(e); };
+  mover(hoyN);
+  return card;
+}
+
+function semana(redraw) {
+  const card = el('div', 'card'), h = el('div', 'mh'), g = el('div', 'g'), ini = add(sel, -((new Date(sel+'T12:00').getDay()+6)%7));
+  const ir = n => () => { sel = add(sel, n); redraw(); };
+  h.append(el('button', 'b', '‹', ir(-7)), el('strong', '', new Date(sel+'T12:00').toLocaleDateString('es', { month: 'long', year: 'numeric' })), el('button', 'b', '›', ir(7)));
+  'LMXJVSD'.split('').forEach(x => g.appendChild(el('small', '', x)));
+  for (let i = 0; i < 7; i++) { const k = add(ini, i), d = dia(k); g.appendChild(el('button', 'd fl' + (d.m ? ' m' : d.e ? ' e' : d.me ? ' me' : d.pp ? ' pp' : d.o ? ' o' : '') + (k === sel ? ' sel' : ''), +k.slice(8), () => { sel = k; redraw(); })); }
+  card.append(h, g);
+  return card;
+}
+
+function calendario(redraw) {
+  const card = el('div', 'card'), y = mes.getFullYear(), m = mes.getMonth(), h = el('div', 'mh'), g = el('div', 'g');
+  const mover = n => () => { mes = new Date(y, m + n, 1); redraw(); };
+  h.append(el('button', 'b', '‹', mover(-1)), el('strong', '', mes.toLocaleDateString('es', { month: 'long', year: 'numeric' })), el('button', 'b', '›', mover(1)));
+  'LMXJVSD'.split('').forEach(x => g.appendChild(el('small', '', x)));
+  for (let i = 0; i < (new Date(y, m, 1).getDay() + 6) % 7; i++) g.appendChild(el('span'));
+  for (let i = 1; i <= new Date(y, m + 1, 0).getDate(); i++) {
+    const k = key(new Date(y, m, i)), d = dia(k);
+    const b = el('button', 'd' + (d.m ? ' m' : d.e ? ' e' : d.me ? ' me' : d.o ? ' o' : '') + (k === sel ? ' sel' : ''), i + (d.note || d.sym?.length ? '•' : ''), () => { sel = k; redraw(); });
+    if (d.note) b.style.color = d.color || '#8B008B';
+    g.appendChild(b);
+  }
+  const act = el('div', 'chips');
+  const tog = (p, txt) => el('button', 'b mk-' + p + (dia(sel)[p] ? ' on' : ''), txt, () => { const v = !dia(sel)[p]; set(sel, { m: false, e: false, me: false, pp: false, [p]: v, no: false }); redraw(); });
+  act.append(tog('m', 'Regla'), tog('e', 'Embarazo'), tog('me', 'Menopausia'), tog('pp', 'Postparto'), el('button', 'b', 'Borrar registro', () => { set(sel, { m: false, e: false, me: false, pp: false, o: false }); redraw(); }), el('button', 'b', 'Síntomas y nota', () => navegar('seguimiento')));
+  card.append(h, g, act);
+  if (dia(sel).e) card.appendChild(duaEmbarazo());
+  const d = dia(sel);
+  if (d.sym?.length || d.note) card.appendChild(el('p', 'subtitle', [...(d.sym || []), d.note].filter(Boolean).join(', ')));
+  return card;
+}
+
+const avatar = () => el('button', 'av', S.photo.startsWith('data:') ? '🌸' : S.photo, () => navegar('perfil'));
+const tile = (icono, titulo, sub, f, cls = '') => { const b = el('button', 'tile ' + cls); b.append(el('span', '', icono), el('strong', '', titulo), el('small', '', sub)); b.onclick = f; return b; };
+
+function inicio() {
+  const s = $('screen-inicio'); s.innerHTML = '';
+  const top = el('div', 'top'), quien = el('div', 'quien');
+  quien.append(avatar(), el('strong', '', S.name || 'Hermana'));
+  top.append(quien, el('button', 'b', `🏆 ${S.dhikr} Dhikr ›`, () => navegar('ranking')));
+  s.append(top, semana(inicio));
+  if (dia(add(hoy(), -1)).m && !dia(hoy()).m && !dia(hoy()).no) {
+    const q = el('div', 'card', '¿Ya terminó tu menstruación? Si ha terminado, consulta cuándo realizar el gusul antes de retomar la oración. ');
+    q.append(el('button', 'b', 'Sí, terminó', () => { set(hoy(), { no: true }); inicio(); }), el('button', 'b', 'Aún no', () => { set(hoy(), { m: true }); inicio(); }));
+    s.appendChild(q);
+  }
+  const dos = el('div', 'dos');
+  dos.append(tile('🌺', 'Medicina Profética', 'Hadices de curación', () => cambiarModo('hadiths')), tile('📖', 'Conocimiento Islámico', 'Aprende y descubre', () => navegar('contenido'), 'lila'));
+  const ad = el('div', 'dos'); ad.style.marginTop = '10px';
+  ad.append(tile('🎧', 'Audios del Corán', 'Escuchar', () => navegar('quran'), 'lila'), tile('📿', 'Dhikr', 'Contar', () => navegar('dhikr')));
+  s.append(corazon(), tile('🌷', '¿Cómo te sientes hoy?', 'Registra tus síntomas y estado diario', () => { sel = hoy(); navegar('seguimiento'); }, 'ancho'), dos, ad);
+}
+
+const SINTOMAS = {
+  Sangrado: 'Escaso,Ligero,Medio,Abundante,Muy abundante', Dolor: 'Sin dolor,Cólicos,Ovulación,Migraña con aura,Migraña,Dolor de cabeza,Lumbar,Piernas,Articular,Senos,Zona íntima',
+  Energía: 'Agotamiento,Cansancio,OK,Vitalidad', Antojos: 'Dulces,Salados,Cambios de apetito',
+  Digestión: 'Hinchazón,Gases,Dolor abdominal,Digestión pesada,Náuseas,Acidez,Digestión normal', Heces: 'Heces normales,Diarrea,Estreñimiento,Blandas,Duras,Otros cambios',
+  Piel: 'Acné,Piel seca,Piel grasa,Piel sensible', Mente: 'Buen ánimo,Ánimo bajo,Estrés,Concentrada,Dispersa,Irritable,Tranquila'
+};
+function seguimiento() {
+  const s = $('screen-seguimiento'); s.innerHTML = '';
+  s.append(semana(seguimiento), el('h3', '', 'Registro del ' + new Date(sel + 'T12:00').toLocaleDateString('es', { day: 'numeric', month: 'long' })),
+    el('p', 'subtitle', 'Registrar tus síntomas puede ayudarte a identificar patrones y cambios que comentar con un profesional sanitario.'));
+  Object.entries(SINTOMAS).forEach(([cat, list]) => {
+    const c = el('div', 'chips');
+    list.split(',').forEach(x => { const b = el('button', 'b' + (dia(sel).sym?.includes(x) ? ' on' : ''), x, () => { const a = dia(sel).sym || []; set(sel, { sym: a.includes(x) ? a.filter(v => v !== x) : [...a, x] }); b.classList.toggle('on'); }); c.appendChild(b); });
+    c.classList.add(cat === 'Energía' ? 'ener' : 'sint'); s.append(el('h4', '', cat), c);
+  });
+  [['sueno', 'Horas de sueño'], ['temp', 'Temperatura (°C)']].forEach(([p, t]) => { const i = el('input', 'input-ajustes'); i.type = 'number'; i.step = '0.1'; i.placeholder = t; i.value = dia(sel)[p] || ''; i.oninput = () => set(sel, { [p]: i.value }); s.appendChild(i); });
+  const n = el('textarea'); n.placeholder = 'Nota personal'; n.value = dia(sel).note || ''; n.oninput = () => set(sel, { note: n.value });
+  const col = el('input'); col.type = 'color'; col.value = dia(sel).color || '#8b008b'; col.oninput = () => set(sel, { color: col.value });
+  s.append(n, el('span', '', 'Color de la nota '), col, el('button', 'b big guardar', 'Guardar', () => navegar('home')));
+}
+
+function analisis() {
+  const s = $('screen-analisis'), c = ciclo(); s.innerHTML = '';
+  s.appendChild(el('h3', '', 'Análisis del ciclo'));
+  s.appendChild(el('p', '', c.per ? `Duración media de la regla: ${c.per} día(s)` : 'Aún no hay menstruaciones registradas.'));
+  s.appendChild(el('p', '', c.len ? `Ciclo medio: ${c.len} días. Variación: ${Math.max(...c.lens) - Math.min(...c.lens)} días.` : 'Se necesitan dos menstruaciones para calcular el ciclo.'));
+  c.lens.forEach((l, i) => { const b = el('div', 'card', `${c.reglas[i].ini}: ${l} días`); b.style.background = `linear-gradient(90deg,#E6D5EA ${Math.min(l / 45 * 100, 100)}%,#fff 0)`; s.appendChild(b); });
+}
+
+const duas = screen('duas');
+duas.append(...$('screen-inicio').childNodes);
+function contenido() {
+  const c = $('screen-contenido'); c.innerHTML = '';
+  const g = el('div', 'dos'), pronto = () => alert('Esta sección todavía está en preparación.');
+  g.append(tile('🤲', 'Duas', 'Según cómo estés', () => navegar('duas')), tile('🍯', 'Medicina Profética', 'Sanación y ruqya', () => cambiarModo('hadiths'), 'lila'),
+    tile('🔬', 'Investigaciones', 'En preparación', pronto, 'lila'), tile('📖', 'Conocimiento Islámico', 'En preparación', pronto),
+    tile('💍', 'Matrimonio', 'En preparación', pronto), tile('💝', 'Apoya una causa', 'En preparación', pronto, 'lila'));
+  g.append(tile('📊', 'Análisis', 'Tu ciclo', () => navegar('analisis')), tile('🎧', 'Audios del Corán', 'Escuchar', () => navegar('quran'), 'lila'),
+    tile('📿', 'Dhikr', 'Contar', () => navegar('dhikr')), tile('⚙️', 'Ajustes', 'Idioma, color y nombre', () => navegar('ajustes'), 'lila'));
+  c.append(el('h3', '', 'Contenido'), g);
+}
+
+function perfil() {
+  const s = $('screen-perfil'); s.innerHTML = '';
+  const n = el('input', 'input-ajustes'); n.placeholder = 'Tu nombre'; n.value = S.name; n.oninput = () => { S.name = n.value; nombreUser = n.value || 'Hermana'; save(); actualizarDatos(); };
+  const y = el('select', 'select-cal'); y.add(new Option('Año de nacimiento', ''));
+  for (let a = new Date().getFullYear() - 9; a >= 1940; a--) y.add(new Option(a, a));
+  y.value = S.year; y.onchange = () => { S.year = y.value; save(); };
+  const fl = el('div', 'chips'); ['🌸','🌷','🌺','🪻','🌼'].forEach(f => fl.appendChild(el('button', 'b', f, () => { S.photo = f; save(); perfil(); })));
+  s.append(avatar(), n, y, fl,
+    el('button', 'b big' + (S.preg ? ' on' : ''), S.preg ? '🤰 Estoy embarazada (activado)' : '🤰 Estoy embarazada', () => { set(hoy(), { m: false, me: false, e: !embarazada() }); S.preg = embarazada(); save(); perfil(); }),
+    el('button', 'b big', 'Borrar todos mis datos', () => { if (confirm('¿Borrar todos tus registros?')) { localStorage.removeItem('nisat'); location.reload(); } }));
+}
+
+const VISTAS = { home: inicio, seguimiento, analisis, contenido, perfil, duas: () => {}, calendario: function cal() { const g = $('cal-grid-dias'); g.className = ''; g.innerHTML = ''; g.appendChild(calendario(cal)); } };
+const nuevo = el('nav', 'nav-tabs n2');
+[['home','🏠','Inicio'], ['seguimiento','➕','Seguimiento'], ['calendario','📅','Calendario'], ['contenido','📚','Contenido']]
+  .forEach(([id, i, t]) => { const b = el('button', 'tab-icon', i + '\n' + t, () => navegar(id)); b.dataset.p = id; nuevo.appendChild(b); });
+box.appendChild(nuevo);
+
+const mostrar = id => { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $('screen-' + id).classList.add('active'); document.querySelector('header').style.display = id === 'inicio' ? '' : 'none'; scrollTo(0, 0); };
+window.navegar = p => { modoActual = ''; VISTAS[p]?.(); mostrar(p === 'home' ? 'inicio' : p); nuevo.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.p === p)); };
+window.volverInicio = () => navegar('home');
+const modoOriginal = window.cambiarModo;
+window.cambiarModo = m => {
+  mostrar('estados'); modoOriginal(m); $('ruqya')?.remove();
+  if (m !== 'hadiths') return;
+  const r = el('div'); r.id = 'ruqya';
+  const bloque = (t, ...ps) => { const c = el('div', 'card'); c.appendChild(el('h4', '', t)); ps.forEach(([cls, x]) => c.appendChild(el('p', cls, x))); r.appendChild(c); };
+  bloque('Sobre el lugar del dolor', ['', 'Pon la mano donde duele, di «Bismillah» 3 veces y después 7 veces:'],
+    ['arabe', 'أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ'],
+    ['', 'A‘udhu billahi wa qudratihi min sharri ma ayidu wa uhadhir.'],
+    ['', 'Me refugio en Allah y en Su poder del mal que siento y temo. (Sahih Muslim 2202)']);
+  bloque('Ruqya con agua', ['', 'Ruqya es recitar Corán y súplicas pidiendo curación a Allah. Muchos sabios permiten recitar Al-Fatiha, Al-Ijlas, Al-Falaq y An-Nas, soplar en el agua y beberla.'],
+    ['', 'El hadiz concreto sobre el agua (Abu Dawud 3885) tiene autenticidad discutida. No sustituye la atención médica.']);
+  $('screen-estados').appendChild(r);
+};
+const sumar = window.incrementarDhikr;
+window.incrementarDhikr = () => { S.dhikr++; save(); sumar(); };
+if (S.name) { nombreUser = S.name; $('input-username').value = S.name; }
+navegar('home');
+})();
+</script>
+</body>
+</html>
+
